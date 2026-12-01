@@ -32,6 +32,17 @@ class SelectPrepareValueForFrontTest extends EnvironmentBoot
     }
 
     /** @test */
+    public function a_zero_value_is_kept_for_the_front()
+    {
+        Obj::unguard();
+        Obj::create(['tag' => 0]);
+
+        $this->assertSame('0', _SelectAttributeFillsForm::boot(1)->elements[0]->value);
+
+        $this->assertNull(_SelectAttributeFillsForm::boot()->elements[0]->value, 'No value stays null.');
+    }
+
+    /** @test */
     public function expected_value_is_assigned_for_belongs_to()
     {
         $this->assert_single_parent_id_is_loaded_in_component_value(['user_id' => 1], [0, 1, 2]);

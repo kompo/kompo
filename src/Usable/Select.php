@@ -97,7 +97,8 @@ class Select extends Field
 
     protected function setValueForFront()
     {
-        $this->value = !$this->value ? null : (
+        // 0 is a value: an option keyed 0 must show as chosen.
+        $this->value = !$this->value && $this->value !== 0 && $this->value !== '0' ? null : (
             ($key = $this->valueKeyName($this->value)) ? $this->value->{$key} : $this->value
         );
     }
