@@ -30,6 +30,8 @@ class FormSubmitter
 
     public static function eloquentSave($form)
     {
+        AuthorizationGuard::checkEloquentSubmit($form);
+
         static::prepareForSubmit($form);
 
         return static::saveModel($form);

@@ -34,6 +34,16 @@ class AuthorizationGuard
         return true;
     }
 
+    /**
+     * The submit action is a header the browser can change: a form with a handle() method is never saved directly by a request.
+     */
+    public static function checkEloquentSubmit($komponent)
+    {
+        if (KompoAction::is('eloquent-submit') && method_exists($komponent, 'handle')) {
+            return static::throwUnauthorizedException($komponent, 'submit');
+        }
+    }
+
     public static function selfMethodGate($komponent, $method)
     {
         static::checkMethodExists($komponent, $method);

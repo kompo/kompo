@@ -7,6 +7,7 @@ use Kompo\Core\KompoInfo;
 use Kompo\Exceptions\NotFoundKompoActionException;
 use Kompo\Http\Requests\KompoFormRequest;
 use Kompo\Tests\EnvironmentBoot;
+use Kompo\Tests\Models\Obj;
 
 class SubmitAuthorizationTest extends EnvironmentBoot
 {
@@ -40,6 +41,39 @@ class SubmitAuthorizationTest extends EnvironmentBoot
         $this->withoutExceptionHandling()->withHeaders(
             KompoInfo::arrayFromElement(_SubmitUnauthorizedSubmitToForm::boot())
         )->post('submit-route');
+    }
+
+    /** @test */
+    public function eloquent_submit_is_unauthorized_for_forms_with_a_handle_method()
+    {
+        $this->kompoAction(_HandleWithModelForm::boot(), 'eloquent-submit', ['title' => 'forged'])->assertStatus(403);
+
+        $this->assertSame(0, Obj::count());
+    }
+
+    /** @test */
+    public function handle_submit_still_runs_for_forms_with_a_model()
+    {
+        $response = $this->submit(_HandleWithModelForm::boot(), ['title' => 'title'])->assertStatus(200);
+
+        $this->assertSame('handled', $response->getContent());
+        $this->assertSame(0, Obj::count());
+    }
+
+    /** @test */
+    public function handle_method_can_save_its_own_model()
+    {
+        $this->submit(_HandleSavesModelForm::boot(), ['title' => 'title'])->assertSuccessful();
+
+        $this->assertSame(1, Obj::where('title', 'title')->count());
+    }
+
+    /** @test */
+    public function eloquent_submit_can_nest_and_return_forms_with_a_handle_method()
+    {
+        $this->submit(_EloquentThenHandleForm::boot(), ['title' => 'title'])->assertSuccessful();
+
+        $this->assertSame(1, Obj::where('title', 'title')->count());
     }
 
     /** ------------------ PRIVATE --------------------------- */
